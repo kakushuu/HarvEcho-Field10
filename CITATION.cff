@@ -1,0 +1,15 @@
+cff-version: 1.2.0
+message: "Cite the dataset release version you used."
+type: dataset
+title: "HarvEcho-Field10"
+version: "1.0.0"
+authors:
+  - family-names: Guo
+    given-names: Zhou
+  - family-names: Tang
+    given-names: Liya
+  - family-names: Xie
+    given-names: Kuo
+  - family-names: Zhai
+    given-names: Weixin
+url: "https://github.com/kakushuu/HarvEcho-Field10"

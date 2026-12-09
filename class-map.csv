@@ -1,0 +1,11 @@
+class_id,class_code,label_en,label_zh
+0,C0,Reverse empty harvesting,空载收获倒车
+1,C1,Straight empty harvesting,空载收获直行
+2,C2,Turning empty harvesting,空载收获转弯
+3,C3,Full-load harvesting,满载收获
+4,C4,Reverse transfer,转移倒车
+5,C5,Straight transfer,转移直行
+6,C6,Turning transfer,转移转弯
+7,C7,Engine-off waiting,熄火等待
+8,C8,Idling waiting,怠速等待
+9,C9,Unloading,卸粮

@@ -1,0 +1,163 @@
+{
+  "dataset": "HarvEcho-Field10",
+  "version": "1.0.0",
+  "total_clips": 56897,
+  "sample_rate": 16000,
+  "channels": 1,
+  "bits_per_sample": 16,
+  "frames_per_clip": 48000,
+  "split_sizes": {
+    "fit": 30610,
+    "cal": 4751,
+    "val": 10260,
+    "test": 11276
+  },
+  "acquisition_counts": {
+    "fit": 6,
+    "cal": 1,
+    "val": 2,
+    "test": 2
+  },
+  "recording_counts": {
+    "fit": 119,
+    "cal": 14,
+    "val": 39,
+    "test": 40
+  },
+  "per_class_counts": {
+    "fit": {
+      "0": 2582,
+      "1": 949,
+      "2": 1261,
+      "3": 13302,
+      "4": 888,
+      "5": 1307,
+      "6": 427,
+      "7": 4833,
+      "8": 3699,
+      "9": 1362
+    },
+    "cal": {
+      "0": 230,
+      "1": 57,
+      "2": 174,
+      "3": 2151,
+      "4": 188,
+      "5": 292,
+      "6": 131,
+      "7": 646,
+      "8": 762,
+      "9": 120
+    },
+    "val": {
+      "0": 844,
+      "1": 274,
+      "2": 478,
+      "3": 3942,
+      "4": 215,
+      "5": 531,
+      "6": 112,
+      "7": 1888,
+      "8": 1698,
+      "9": 278
+    },
+    "test": {
+      "0": 879,
+      "1": 429,
+      "2": 490,
+      "3": 4710,
+      "4": 313,
+      "5": 509,
+      "6": 195,
+      "7": 1816,
+      "8": 1637,
+      "9": 298
+    }
+  },
+  "archives": [
+    {
+      "file": "harvecho-field10-fit-01.tar.gz",
+      "split": "fit",
+      "clips": 5500,
+      "bytes": 465088362,
+      "sha256": "c09112ca665ee92da09f0b0343985f0a3b805d3080be9553dc302dd8158dd796"
+    },
+    {
+      "file": "harvecho-field10-fit-02.tar.gz",
+      "split": "fit",
+      "clips": 5500,
+      "bytes": 500521986,
+      "sha256": "027384e411cc63505b5d2ef96aba5aa21cfdab8dc6efa3d868e9e13718a6cc8c"
+    },
+    {
+      "file": "harvecho-field10-fit-03.tar.gz",
+      "split": "fit",
+      "clips": 5500,
+      "bytes": 479904728,
+      "sha256": "b4c52398b446f2841168eb7131467584349ddba8fe4eb1688584820deb703bde"
+    },
+    {
+      "file": "harvecho-field10-fit-04.tar.gz",
+      "split": "fit",
+      "clips": 5500,
+      "bytes": 498988170,
+      "sha256": "5c47a8ee78b694d58d0b8a99212e3d3671072048eac7f9c10c29817e73aa1fcb"
+    },
+    {
+      "file": "harvecho-field10-fit-05.tar.gz",
+      "split": "fit",
+      "clips": 5500,
+      "bytes": 491696917,
+      "sha256": "e90f9485bc73ec5788c0e4f24d7ddf5e8122c8be0073a94df3e4d7379cd12868"
+    },
+    {
+      "file": "harvecho-field10-fit-06.tar.gz",
+      "split": "fit",
+      "clips": 3110,
+      "bytes": 263265102,
+      "sha256": "8272787acd7f812ce87a4570b4f7d1abb187e47ae5a2b53a60049dea29ae793f"
+    },
+    {
+      "file": "harvecho-field10-cal-01.tar.gz",
+      "split": "cal",
+      "clips": 4751,
+      "bytes": 417708957,
+      "sha256": "bcada8a1a38cdd09920c5e59acc09c44ac35a11b92b587791742398a18c1bd23"
+    },
+    {
+      "file": "harvecho-field10-val-01.tar.gz",
+      "split": "val",
+      "clips": 5500,
+      "bytes": 463689880,
+      "sha256": "04309a908baf9c3e19c9b7bcc9ea0a57f7cc2d711c08287cb9fb2c7c74b783d0"
+    },
+    {
+      "file": "harvecho-field10-val-02.tar.gz",
+      "split": "val",
+      "clips": 4760,
+      "bytes": 420368853,
+      "sha256": "82b434f20a234b0e12f602bb2b44c264333e9c48c498f822e99cf97d51624a13"
+    },
+    {
+      "file": "harvecho-field10-test-01.tar.gz",
+      "split": "test",
+      "clips": 5500,
+      "bytes": 477671840,
+      "sha256": "11ab2ad3f5ab8444d96c818c01eb555877d7bf98e1abd26882fc6044b64afdf5"
+    },
+    {
+      "file": "harvecho-field10-test-02.tar.gz",
+      "split": "test",
+      "clips": 5500,
+      "bytes": 487682863,
+      "sha256": "04d0ad62489366ff0700380a94fec974bdd54d9200f1c0ee4b10a6d3bb6589c2"
+    },
+    {
+      "file": "harvecho-field10-test-03.tar.gz",
+      "split": "test",
+      "clips": 276,
+      "bytes": 24106345,
+      "sha256": "2166c62e09e729e100f93cad8e96ee54d946485112981a55f1326911cc622df4"
+    }
+  ]
+}
