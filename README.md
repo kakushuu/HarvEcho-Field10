@@ -1,44 +1,268 @@
-# HarvEcho-Field10
+<div align="center">
 
-HarvEcho-Field10 is a field acoustic benchmark for recognizing ten combine harvester operating regimes from a single audio channel. It contains 56,897 non-overlapping 3 s clips (47.4 h) from 11 acquisition groups and 212 source recordings. Audio is mono, 16 kHz, signed 16-bit PCM in WAV format.
+# 🌾 HarvEcho-Field10
 
-## Availability
+**A Large-Scale Field Acoustic Benchmark for Real-Time Combine Harvester Operating-Regime Recognition**
 
-Version 1.0.0 provides the 56,897 original audio clips in 12 compressed shards. The WAV containers and file names were standardized for release. The underlying 16-bit PCM samples are unchanged. Some recordings contain incidental background speech. The manifest describes all clips and fixed splits. [Versioned download](https://github.com/kakushuu/HarvEcho-Field10/releases/tag/v1.0.0)
+[![Release](https://img.shields.io/badge/Release-v1.0.0-2E6F95?style=flat-square&logo=github)](https://github.com/kakushuu/HarvEcho-Field10/releases/tag/v1.0.0)
+[![Clips](https://img.shields.io/badge/Clips-56%2C897%20(47.41%20h)-2A9D8F?style=flat-square)](#dataset-composition--acquisition-disjoint-splits)
+[![Audio](https://img.shields.io/badge/Audio-16%20kHz%20%C2%B7%2016--bit%20PCM%20Mono-D9822B?style=flat-square)](#download--integrity-verification)
+[![Groups](https://img.shields.io/badge/Splits-11%20Disjoint%20Groups%20(212%20Recs)-C84B31?style=flat-square)](#dataset-composition--acquisition-disjoint-splits)
+[![Regions](https://img.shields.io/badge/Coverage-Inner%20Mongolia%20%C2%B7%20Ningxia%20%C2%B7%20Shaanxi-5B6C8F?style=flat-square)](#field-acquisition--acoustic-sources)
+[![Source Paper](https://img.shields.io/badge/Source%20Campaign%20DOI-10.1007%2Fs10707--026--00586--y-1F5B7A?style=flat-square)](https://doi.org/10.1007/s10707-026-00586-y)
 
-## Data and splits
+**English** | [简体中文](README_ZH.md) | [📦 Download v1.0.0 Shards](https://github.com/kakushuu/HarvEcho-Field10/releases/tag/v1.0.0) | [⚡ Quickstart Code](examples/quickstart_load.py)
 
-| Split | Clips | Acquisition groups | Source recordings | Role |
-| --- | ---: | ---: | ---: | --- |
-| Fit | 30,610 | 6 | 119 | Model fitting and transition estimation |
-| Cal | 4,751 | 1 | 14 | Checkpoint selection and temperature fitting |
-| Val | 10,260 | 2 | 39 | Design validation |
-| Test | 11,276 | 2 | 40 | Final evaluation |
-| Total | 56,897 | 11 | 212 | |
+<br>
 
-Acquisition groups and source recordings are disjoint across splits. Labels were aligned from the source campaign's synchronized annotations. The audio windows were taken from contiguous single-label runs. Short remainders and the source taxonomy's eleventh class were excluded.
+<img src="assets/field_acquisition_overview.png" alt="HarvEcho-Field10 field harvester, audio pickup, acoustic sources, and three-province acquisition coverage" width="100%">
 
-## Files
+*Field combine harvester, cab-roof single-microphone pickup, primary mechanical acoustic sources, and three-province acquisition coverage across northern China.*
 
-- `class-map.csv` gives the ten class IDs and English and Chinese names.
-- `manifest.csv` gives the clip label, split, acquisition group, recording, relative offset, WAV path, and PCM SHA-256 for each clip.
-- `release-index.json` gives class counts, archive membership by split, sizes, and SHA-256 checksums.
-- `verify_dataset.py` validates the manifest and checks archive integrity, PCM hashes, and audio format. Python 3.10+ and the standard library suffice.
+</div>
 
-Download the manifest and audio shards from the same tagged release. After downloading the Cal archive to `downloads/`, run:
+---
+
+## Overview
+
+**HarvEcho-Field10** is a real-world, single-microphone field acoustic benchmark for recognizing **10 combine harvester operating regimes** grouped into **4 mechanical macro-states** (`G0`–`G3`), without requiring onboard CAN/telemetry buses or GNSS trajectories.
+
+- **Scale & Audio Quality**: **56,897** non-overlapping **3 s** clips (**47.41 h** total) sampled at **16 kHz, 16-bit signed PCM mono WAV** (`48,000` frames/clip; **4.65 GiB / 4.99 GB** across 12 verified `.tar.gz` shards).
+- **Strict Acquisition-Disjoint Evaluation**: Collected across **11 independent acquisition groups** and **212 continuous field recordings** spanning **Inner Mongolia, Ningxia, and Shaanxi** (China). Acquisition groups and source recordings are **100% disjoint** across `Fit`, `Cal`, `Val`, and `Test`, and **every single acquisition group covers all 10/10 operating regimes**.
+- **Causal Temporal Context Support**: Every clip carries an anonymized `(recording_id, offset_seconds)` index so models can reconstruct exact causal history windows (e.g., 9 s, 15 s, 45 s) while explicitly masking non-contiguous gaps.
+- **Reproducible Packaging**: Every shard and every individual WAV clip's raw PCM payload is verified via SHA-256 checksums (`release-index.json`, `manifest.csv`, and zero-dependency `verify_dataset.py`).
+
+---
+
+## Field Acquisition & Acoustic Sources
+
+During real harvesting operations across mixed off-road fleets, a single cab-roof audio pickup records the composite sound field generated by multiple coupled rotating and crop-impact subsystems (illustrated in the hero figure above):
+
+| Subsystem | Dominant Acoustic Band | Physical Mechanism & Diagnostic Role |
+| :--- | :---: | :--- |
+| **① Cab-roof audio pickup** | Fullband (`0–8 kHz`) | Single-channel `16 kHz / 16-bit` mono capture mounted above the cab, avoiding invasive engine-bay wiring |
+| **② Header sprocket & chain feed drive** | `1–4 kHz` | Stalk cutting, chain meshing, and crop-feeding impacts separating **full-load harvesting (`C3`)** from **empty harvesting (`C0–C2`)** |
+| **③ Under-chassis drivetrain belt pulleys** | `0–1 kHz` | Traction load, gear/reverse engagement, and belt slip distinguishing **transfer maneuvers (`C4–C6`)** |
+| **Engine, threshing drum & cleaning fan** | `0–2.5 kHz` | Continuous harmonic and broadband excitation differentiating **active working**, **idling (`C8`)**, and **engine-off (`C7`)** |
+| **Grain tank & unloading auger** | `0–1 kHz` | Low-frequency auger drive and grain flow modulation characteristic of **unloading (`C9`)** |
+
+> **Acoustic domain challenge**: Because recordings come from 11 distinct field campaigns across three provinces, microphone mounting tolerances, ground acoustics, wind, and crop density introduce realistic cross-acquisition spectral and gain shifts (`Val`/`Test` test generalization to unseen acquisition domains).
+
+---
+
+## Dataset Composition & Acquisition-Disjoint Splits
+
+<div align="center">
+<img src="assets/dataset_composition_splits.png" alt="HarvEcho-Field10 ten-class composition and eleven acquisition-disjoint groups" width="100%">
+</div>
+
+### Fixed Split Protocol
+
+| Split | Clips | Duration | Acquisition Groups | Source Recordings | Classes Covered | Shards | Benchmark Role |
+| :--- | ---: | ---: | ---: | ---: | :---: | :---: | :--- |
+| **Fit** | 30,610 | 25.51 h | 6 (`fit-a01`–`fit-a06`) | 119 | 10 / 10 | 6 | Model fitting & transition prior estimation |
+| **Cal** | 4,751 | 3.96 h | 1 (`cal-a01`) | 14 | 10 / 10 | 1 | Checkpoint selection & temperature calibration |
+| **Val** | 10,260 | 8.55 h | 2 (`val-a01`–`val-a02`) | 39 | 10 / 10 | 2 | Architecture & hyperparameter validation |
+| **Test** | 11,276 | 9.40 h | 2 (`test-a01`–`test-a02`) | 40 | 10 / 10 | 3 | Locked final evaluation (unseen domains) |
+| **Total** | **56,897** | **47.41 h** | **11** | **212** | **10 / 10** | **12** | **Zero group or recording leakage** |
+
+*Labels were aligned from the source campaign's synchronized multimodal annotations. Audio clips are non-overlapping 3 s windows extracted strictly from contiguous single-label runs; short remainder segments and the source taxonomy's eleventh class were excluded.*
+
+### Ten-Regime Taxonomy & Per-Split Counts
+
+| Macro-Group | ID | Code | English Regime | 中文工况名称 | Fit | Cal | Val | Test | Total | Share |
+| :--- | :---: | :---: | :--- | :--- | ---: | ---: | ---: | ---: | ---: | ---: |
+| **G0: Empty Harvesting** | `0` | `C0` | Reverse empty harvesting | 空载收获倒车 | 2,582 | 230 | 844 | 879 | **4,535** | 7.97% |
+| *(15.20% · 8,647 clips)* | `1` | `C1` | Straight empty harvesting | 空载收获直行 | 949 | 57 | 274 | 429 | **1,709** | 3.00% |
+| | `2` | `C2` | Turning empty harvesting | 空载收获转弯 | 1,261 | 174 | 478 | 490 | **2,403** | 4.22% |
+| **G1: Full-Load** *(42.37%)* | `3` | `C3` | Full-load harvesting | 满载收获 | 13,302 | 2,151 | 3,942 | 4,710 | **24,105** | 42.37% |
+| **G2: Transfer** | `4` | `C4` | Reverse transfer | 转移倒车 | 888 | 188 | 215 | 313 | **1,604** | 2.82% |
+| *(8.98% · 5,108 clips)* | `5` | `C5` | Straight transfer | 转移直行 | 1,307 | 292 | 531 | 509 | **2,639** | 4.64% |
+| | `6` | `C6` | Turning transfer | 转移转弯 | 427 | 131 | 112 | 195 | **865** | 1.52% |
+| **G3: Stationary & Unload** | `7` | `C7` | Engine-off waiting | 熄火等待 | 4,833 | 646 | 1,888 | 1,816 | **9,183** | 16.14% |
+| *(33.46% · 19,037 clips)* | `8` | `C8` | Idling waiting | 怠速等待 | 3,699 | 762 | 1,698 | 1,637 | **7,796** | 13.70% |
+| | `9` | `C9` | Unloading | 卸粮 | 1,362 | 120 | 278 | 298 | **2,058** | 3.62% |
+
+---
+
+## Acoustic Signatures & Temporal Dynamics
+
+### 1. Time-Domain & Spectral Signatures (`C0`–`C9`)
+
+<div align="center">
+<img src="assets/acoustic_signatures_10classes.png" alt="Representative 3 s RMS envelope, 20 ms zoomed waveform detail, and Welch PSD across C0-C9" width="94%">
+</div>
+
+- **Full-load harvesting (`C3`)** and **unloading (`C9`)** exhibit dense, high-energy broadband envelopes, whereas **transfer maneuvers (`C4–C6`)** and **engine-off waiting (`C7`)** display sparse, intermittent transient profiles.
+- **Fine-grained directional states** within `G0` (`C0–C2`) and `G2` (`C4–C6`) share highly overlapping 3 s instantaneous power spectra, making single-window recognition intrinsically ambiguous and motivating causal sequence modeling.
+
+### 2. State-Transition Grammar, Episode Durations & Cross-Group Shift
+
+<div align="center">
+<img src="assets/temporal_dynamics_domain_shift.png" alt="Causal transition grammar, contiguous episode durations, and cross-group energy shift" width="100%">
+</div>
+
+- **Structured workflow grammar (a)**: Field operations follow strong physical transition constraints—for example, `C1` (straight empty harvesting) transitions to `C3` (full-load harvesting) 62% of the time upon state change, and `C9` (unloading) transitions to `C8` (idling waiting) 48% of the time.
+- **Multi-scale episode durations (b)**: Short headland maneuvers (`C0–C2`, `C4–C6`) typically last **3–12 s**, whereas sustained regimes (`C3`, `C7–C9`) span **15–45+ s**, aligning naturally with multi-horizon causal context windows.
+- **Cross-acquisition energy shift (c)**: Mean log-Mel energy varies noticeably across acquisition groups (e.g., `C9` vs. `C8` energy margin narrows substantially on `Val-1`/`Val-2`), confirming why acquisition-disjoint evaluation is essential.
+
+---
+
+## Download & Integrity Verification
+
+All **56,897** audio clips are distributed on [**Release `v1.0.0`**](https://github.com/kakushuu/HarvEcho-Field10/releases/tag/v1.0.0) across **12 compressed `.tar.gz` WAV shards** (**4.65 GiB / 4.99 GB** total). Download only the splits you need, or fetch the full release.
+
+### Release `v1.0.0` Audio Shards
+
+| Shard Archive | Split | Clips | Size | SHA-256 (prefix) |
+| :--- | :---: | ---: | ---: | :--- |
+| [`harvecho-field10-fit-01.tar.gz`](https://github.com/kakushuu/HarvEcho-Field10/releases/download/v1.0.0/harvecho-field10-fit-01.tar.gz) | `fit` | 5,500 | 443.54 MiB | `c09112ca665e...` |
+| [`harvecho-field10-fit-02.tar.gz`](https://github.com/kakushuu/HarvEcho-Field10/releases/download/v1.0.0/harvecho-field10-fit-02.tar.gz) | `fit` | 5,500 | 477.33 MiB | `027384e411cc...` |
+| [`harvecho-field10-fit-03.tar.gz`](https://github.com/kakushuu/HarvEcho-Field10/releases/download/v1.0.0/harvecho-field10-fit-03.tar.gz) | `fit` | 5,500 | 457.67 MiB | `b4c52398b446...` |
+| [`harvecho-field10-fit-04.tar.gz`](https://github.com/kakushuu/HarvEcho-Field10/releases/download/v1.0.0/harvecho-field10-fit-04.tar.gz) | `fit` | 5,500 | 475.87 MiB | `5c47a8ee78b6...` |
+| [`harvecho-field10-fit-05.tar.gz`](https://github.com/kakushuu/HarvEcho-Field10/releases/download/v1.0.0/harvecho-field10-fit-05.tar.gz) | `fit` | 5,500 | 468.92 MiB | `e90f9485bc73...` |
+| [`harvecho-field10-fit-06.tar.gz`](https://github.com/kakushuu/HarvEcho-Field10/releases/download/v1.0.0/harvecho-field10-fit-06.tar.gz) | `fit` | 3,110 | 251.07 MiB | `8272787acd7f...` |
+| [`harvecho-field10-cal-01.tar.gz`](https://github.com/kakushuu/HarvEcho-Field10/releases/download/v1.0.0/harvecho-field10-cal-01.tar.gz) | `cal` | 4,751 | 398.36 MiB | `bcada8a1a38c...` |
+| [`harvecho-field10-val-01.tar.gz`](https://github.com/kakushuu/HarvEcho-Field10/releases/download/v1.0.0/harvecho-field10-val-01.tar.gz) | `val` | 5,500 | 442.21 MiB | `04309a908baf...` |
+| [`harvecho-field10-val-02.tar.gz`](https://github.com/kakushuu/HarvEcho-Field10/releases/download/v1.0.0/harvecho-field10-val-02.tar.gz) | `val` | 4,760 | 400.89 MiB | `82b434f20a23...` |
+| [`harvecho-field10-test-01.tar.gz`](https://github.com/kakushuu/HarvEcho-Field10/releases/download/v1.0.0/harvecho-field10-test-01.tar.gz) | `test` | 5,500 | 455.54 MiB | `11ab2ad3f5ab...` |
+| [`harvecho-field10-test-02.tar.gz`](https://github.com/kakushuu/HarvEcho-Field10/releases/download/v1.0.0/harvecho-field10-test-02.tar.gz) | `test` | 5,500 | 465.09 MiB | `04d0ad624893...` |
+| [`harvecho-field10-test-03.tar.gz`](https://github.com/kakushuu/HarvEcho-Field10/releases/download/v1.0.0/harvecho-field10-test-03.tar.gz) | `test` | 276 | 22.99 MiB | `2166c62e09e7...` |
+
+*(Full 64-character SHA-256 digests are recorded in [`release-index.json`](release-index.json).)*
+
+### Quick Download, Verify & Extract
 
 ```bash
+# 1. Clone metadata & verification scripts
+git clone https://github.com/kakushuu/HarvEcho-Field10.git
+cd HarvEcho-Field10
+
+# 2. Download all v1.0.0 shards (or pass --pattern 'harvecho-field10-cal-*' for one split)
+mkdir -p downloads
+gh release download v1.0.0 --repo kakushuu/HarvEcho-Field10 --dir downloads
+
+# 3. Verify archive SHA-256, WAV format (16 kHz / 16-bit / mono / 48,000 frames), and per-clip PCM SHA-256
+#    (Python 3.10+ standard library only; omit --split to verify all 56,897 clips)
 python3 verify_dataset.py --split cal --archives downloads
+
+# 4. Extract verified shards into a common root matching manifest.csv `audio_path`
+mkdir -p data
+for f in downloads/harvecho-field10-*.tar.gz; do tar -xzf "$f" -C data; done
 ```
 
-A successful check covers all archived clips for the selected split. Omit `--split` to check all four splits. Extract the verified archives into the same directory to get the paths in the manifest.
+### Repository Structure & Manifest Schema
 
-## Temporal indexing
+```text
+HarvEcho-Field10/
+├── README.md                    # English documentation (this file)
+├── README_ZH.md                 # Chinese documentation (中文说明)
+├── CITATION.cff                 # Machine-readable citation metadata
+├── class-map.csv                # 10 class IDs, codes (C0–C9), EN & ZH labels
+├── manifest.csv                 # All 56,897 clip records + fixed splits + PCM SHA-256
+├── release-index.json           # Split/class counts + 12 shard sizes & SHA-256 checksums
+├── verify_dataset.py            # Zero-dependency manifest, archive & PCM verifier
+├── examples/
+│   └── quickstart_load.py       # Causal temporal window & WAV loader example
+└── assets/                      # Dataset figures & visual summaries
+```
 
-Use `(recording_id, offset_seconds)` to look up audio history. For a lag of `k` clips and a current offset of `t`, look for offset `t - 3*k` in the same recording. Treat missing offsets as gaps. The first released clip of each recording has offset zero. Clip, acquisition, and recording identifiers have been replaced with release identifiers. The release schema omits absolute collection times, original file names, video, and GNSS data.
+Example rows from [`manifest.csv`](manifest.csv):
 
-## Provenance and citation
+```csv
+clip_id,split,acquisition_id,recording_id,offset_seconds,class_id,audio_path,pcm_sha256
+fit-00001,fit,fit-a01,fit-r001,0,6,audio/fit/fit-00001.wav,a26dd128b9c3e72284424d219a8f36028e05a783da4c5c3a9324fb2dc85bf62f
+fit-00002,fit,fit-a01,fit-r001,4,5,audio/fit/fit-00002.wav,58647698c3481e4915720dba1dc2fc06d29679a988a8ab6f7ebd4e4e6f1b7e3e
+```
 
-The field recordings are derived from the collection reported in Guo, Pan and Zhai (2026), *TIM: Trajectory-image-audio multimodal learning for agricultural machinery trajectory time-series classification*. HarvEcho-Field10 defines the separate ten-regime audio benchmark and its four acquisition-disjoint splits. [Source campaign paper](https://doi.org/10.1007/s10707-026-00586-y)
+---
 
-Cite this repository at the version used and the source campaign paper. The HarvEcho companion manuscript is in preparation. A dataset DOI and reuse license have yet to be recorded here. For inquiries about data reuse, use the repository contact.
+## Causal Temporal Indexing & Quickstart
+
+Use `(recording_id, offset_seconds)` to assemble causal history without crossing recording boundaries or future leakage:
+
+- For a current clip at `(recording_id, t)` and lag `k` (`k = 0, 1, ..., K-1`), look up `(recording_id, t - 3*k)`.
+- Treat missing offsets (recording boundaries or non-contiguous gaps where `Δt > 3 s`, such as `0 s → 4 s` above) as masked gaps.
+- The first released clip of every recording starts at `offset_seconds = 0`.
+
+Run the built-in quickstart script (Python 3.10+ standard library; automatically uses `numpy` if installed):
+
+```bash
+# Inspect split statistics and 15 s causal window lookup (works even before downloading WAV shards)
+python3 examples/quickstart_load.py --split test --history 5
+
+# Also decode a 16 kHz float32 waveform from extracted shards
+python3 examples/quickstart_load.py --split cal --audio-root ./data --history 5
+```
+
+```python
+from pathlib import Path
+from examples.quickstart_load import (
+    build_temporal_index, get_causal_window, load_manifest, read_wav_float32
+)
+
+rows = load_manifest(split="test")
+t_index = build_temporal_index(rows)
+
+# Retrieve a 15 s causal history window (5 × 3 s slots: t-12s, t-9s, t-6s, t-3s, t)
+slots, valid_mask = get_causal_window(rows[20], t_index, num_slots=5)
+
+# Load the current 3 s clip waveform (float32 in [-1.0, 1.0), 48,000 samples @ 16 kHz)
+sr, waveform = read_wav_float32(Path("data") / rows[20]["audio_path"])
+```
+
+---
+
+## Reference Benchmark Results (Locked Test)
+
+To facilitate reproducible comparisons on the fixed `Fit / Cal / Val / Test` protocol, the table below summarizes 3-seed (`mean ± SD`) reference results on the **locked `Test` split** (`11,276` clips across 2 unseen acquisition groups):
+
+| Method | Context | Overall Acc (%) | 4-Group Acc (%) | Weighted-F1 (%) | Macro-F1 (%) | mAP (%) |
+| :--- | :---: | :---: | :---: | :---: | :---: | :---: |
+| Random Forest (`90-D` causal SP features) | 9 s | 75.61 ± 0.14 | — | 73.62 ± 0.09 | 50.02 ± 0.27 | 56.48 ± 0.07 |
+| HistGBDT (`90-D` causal SP features) | 9 s | 75.62 ± 0.15 | — | 73.07 ± 0.11 | 50.58 ± 0.11 | 55.61 ± 0.16 |
+| PaSST-3s (audio spectrogram transformer) | 3 s | 79.45 ± 0.50 | 93.43 ± 0.11 | 78.65 ± 0.27 | 58.94 ± 0.23 | 61.02 ± 0.62 |
+| ConvNeXt-3s (spectral CNN) | 3 s | 79.64 ± 0.18 | 94.01 ± 0.17 | 78.74 ± 0.19 | 60.52 ± 0.41 | 64.50 ± 0.14 |
+| WPF-3s (dual-backbone 3 s fusion) | 3 s | 80.39 ± 0.20 | 94.17 ± 0.12 | 79.45 ± 0.17 | 61.08 ± 0.29 | 65.32 ± 0.11 |
+| ConvNeXt-15s + TLCR | 15 s | 81.18 ± 0.36 | 94.61 ± 0.06 | 80.16 ± 0.31 | 62.30 ± 0.21 | 66.14 ± 0.73 |
+| WPF-3s + BayesPMI-45s | 45 s | 81.70 ± 0.32 | 94.79 ± 0.06 | 80.84 ± 0.28 | **63.00 ± 0.32** | 66.89 ± 0.08 |
+| **HarvEcho** *(companion paper)* | **15 s / 45 s** | **82.06 ± 0.24** | **94.87 ± 0.08** | **81.01 ± 0.19** | 62.92 ± 0.16 | **66.98 ± 0.60** |
+
+<div align="center">
+<img src="assets/benchmark_test_overview.png" alt="Locked Test per-class F1 and HarvEcho 10-class confusion matrix" width="100%">
+</div>
+
+*As illustrated above, inter-group mechanical separation reaches **94.87%** (`G0–G3`), while the primary remaining open challenges for the community lie in acoustically subtle within-group directional maneuvers (`C1`/`C2` vs. `C0`, and `C6` vs. `C5`) and severe channel/noise shifts.*
+
+---
+
+## Privacy, Provenance & Citation
+
+- **Audio fidelity & anonymization**: WAV containers and file names were standardized for release; the underlying 16-bit signed PCM samples are untouched. Clip, acquisition, and recording identifiers were replaced with anonymous release IDs, and the release schema omits absolute collection timestamps, original file names, video frames, and GNSS tracks.
+- **Content note**: Because audio was collected in open agricultural fields, some stationary/waiting segments contain incidental background speech.
+- **Source campaign**: The field recordings derive from the collection reported in Guo, Pan, and Zhai (2026), *TIM: Trajectory-image-audio multimodal learning for agricultural machinery trajectory time-series classification* ([DOI: 10.1007/s10707-026-00586-y](https://doi.org/10.1007/s10707-026-00586-y)). **HarvEcho-Field10** defines the dedicated audio-only ten-regime benchmark and its four acquisition-disjoint splits.
+- **Reuse & license note**: The HarvEcho companion manuscript is currently under submission/preparation. A persistent dataset DOI and formal reuse license have not yet been assigned here; please use the repository contact / GitHub Issues for reuse inquiries.
+
+### Citation
+
+Please cite both the exact **HarvEcho-Field10** release version (`v1.0.0`, see [`CITATION.cff`](CITATION.cff)) and the source campaign paper:
+
+```bibtex
+@dataset{guo2026harvechofield10,
+  author  = {Guo, Zhou and Tang, Liya and Xie, Kuo and Zhai, Weixin},
+  title   = {{HarvEcho-Field10}: A Field Acoustic Benchmark for Combine Harvester Operating-Regime Recognition},
+  version = {1.0.0},
+  year    = {2026},
+  url     = {https://github.com/kakushuu/HarvEcho-Field10/releases/tag/v1.0.0}
+}
+
+@article{guo2026tim,
+  author  = {Guo, Z. and Pan, J. and Zhai, W.},
+  title   = {{TIM}: Trajectory-image-audio multimodal learning for agricultural machinery trajectory time-series classification},
+  journal = {GeoInformatica},
+  volume  = {30},
+  pages   = {27},
+  year    = {2026},
+  doi     = {10.1007/s10707-026-00586-y}
+}
+```
