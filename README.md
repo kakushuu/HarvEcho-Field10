@@ -4,7 +4,7 @@ HarvEcho-Field10 is a field acoustic benchmark for recognizing ten combine harve
 
 ## Availability
 
-This metadata release provides the de-identified manifest and fixed evaluation splits. The audio archive index documents the prepared WAV edition. Public waveform access is pending review of incidental speech in the field recordings.
+Version 1.0.0 provides the 56,897 original audio clips in 12 compressed shards. The WAV containers and file names were standardized for release. The underlying 16-bit PCM samples are unchanged. Some recordings contain incidental background speech. The manifest describes all clips and fixed splits. [Versioned download](https://github.com/kakushuu/HarvEcho-Field10/releases/tag/v1.0.0)
 
 ## Data and splits
 
@@ -25,7 +25,7 @@ Acquisition groups and source recordings are disjoint across splits. Labels were
 - `release-index.json` gives class counts, archive membership by split, sizes, and SHA-256 checksums.
 - `verify_dataset.py` validates the manifest and checks archive integrity, PCM hashes, and audio format. Python 3.10+ and the standard library suffice.
 
-When the WAV edition becomes available, download the manifest and audio shards for that version. After downloading the Cal archive to `downloads/`, run:
+Download the manifest and audio shards from the same tagged release. After downloading the Cal archive to `downloads/`, run:
 
 ```bash
 python3 verify_dataset.py --split cal --archives downloads
